@@ -1304,8 +1304,10 @@ let drivePending=null, sessionLink='';
 async function motion(indices){
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw Error('เบราว์เซอร์ไม่รองรับ Motion Video');
  const c=document.createElement('canvas'),[w,h]=dims();resize(c,w,h,1280);
- const sources=cfg.slots===1?indices.map(i=>shots[i].canvas):shots.map(s=>s.canvas);
- const draw=i=>paint(c,1280,false,Array.from({length:slot?.length||1},()=>sources[i%sources.length]));
+ const sources=Number(cfg.slots)===1?indices.map(i=>shots[i].canvas):shots.map(s=>s.canvas);
+ if(!sources.length)throw Error('ไม่พบรูปสำหรับ Motion Video');
+ const count=slot?.length||1;
+ const draw=i=>paint(c,1280,false,Array.from({length:count},(_,j)=>sources[(i+j)%sources.length]));
  draw(0);const stream=c.captureStream(24);const type=['video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
  try{const rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:2500000}:{}), chunks=[];
  const done=new Promise((resolve,reject)=>{rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onerror=e=>reject(e.error||Error('Motion failed'));rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType.split(';')[0]}))});
